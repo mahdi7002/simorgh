@@ -99,7 +99,7 @@ def test_tampering_is_detected_and_append_fails_closed(tmp_path):
 
     record = json.loads(path.read_text(encoding="utf-8"))
     record["event"]["result"]["summary"] = "tampered"
-    path.write_text(json.dumps(record, ensure_ascii=False) + "\\n", encoding="utf-8")
+    path.write_text(json.dumps(record, ensure_ascii=False) + "\n", encoding="utf-8")
 
     assert journal.verify()["ok"] is False
     with pytest.raises(IntegrityError):
