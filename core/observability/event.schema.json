@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simorgh.local/schemas/activity-event-1.0.json",
+  "title": "SIMORGH Activity Journal Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sequence", "event", "previous_hash", "event_hash"],
+  "properties": {
+    "sequence": {"type": "integer", "minimum": 1},
+    "previous_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "event_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "event": {
+      "type": "object",
+      "required": ["schema_version", "event_id", "timestamp_utc", "actor", "event_type", "action", "approval", "run", "result", "evidence", "resources", "privacy", "attributes"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "event_id": {"type": "string", "minLength": 1},
+        "timestamp_utc": {"type": "string", "format": "date-time"},
+        "actor": {
+          "type": "object",
+          "required": ["id", "kind", "name", "provider", "version"],
+          "properties": {
+            "id": {"type": "string"},
+            "kind": {"enum": ["human", "agent", "service", "tool", "system", "process"]},
+            "name": {"type": "string"},
+            "provider": {"type": ["string", "null"]},
+            "version": {"type": ["string", "null"]}
+          }
+        },
+        "event_type": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,95}$"},
+        "action": {"type": "object"},
+        "approval": {"type": "object"},
+        "run": {"type": "object"},
+        "result": {"type": "object"},
+        "evidence": {"type": "array", "items": {"type": "object"}, "maxItems": 64},
+        "resources": {"type": "object"},
+        "privacy": {
+          "type": "object",
+          "required": ["classification", "content_payload_stored"],
+          "properties": {
+            "classification": {"enum": ["public", "internal", "private"]},
+            "content_payload_stored": {"const": false}
+          }
+        },
+        "attributes": {"type": "object"}
+      }
+    }
+  }
+}
