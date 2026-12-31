@@ -16,6 +16,7 @@ Status: prototype verification only; no production integration claim.
 | CLI verify/summary/tail | PASS | local temporary journal |
 | Python 3.8 grammar parse | PASS | 7 Python source/test/benchmark files; grammar parser only |
 | synthetic benchmark | PASS | 2,000 events; 1,788,673 bytes; 0.4251 seconds |
+| constrained virtual-memory run | PASS | benchmark completed with a 512 MiB virtual-memory limit |
 
 ## Benchmark environment
 
@@ -24,6 +25,7 @@ Status: prototype verification only; no production integration claim.
 - Process peak RSS: 96,024 KiB as reported by Linux `ru_maxrss`
 - GPU/model dependency: none
 - Journal: temporary JSONL file; removed after benchmark
+- A separate run with `ulimit -v 524288` completed successfully; this is a 512 MiB virtual-address limit, not a physical-RAM measurement.
 
 ## Limits
 
