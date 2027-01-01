@@ -61,6 +61,11 @@ def main(argv=None) -> int:
                 raise ValueError("stdin payload must be one JSON object")
             if "event_type" not in payload or "actor" not in payload:
                 raise ValueError("payload requires event_type and actor")
+            if payload["event_type"] in {"approval.granted", "approval.denied", "approval.revoked"}:
+                raise PermissionError(
+                    "CLI event input cannot assert an approval decision; "
+                    "only an integrated governance boundary may record that result"
+                )
             record = journal.emit(**payload)
             _dump({
                 "accepted": True,
@@ -71,7 +76,7 @@ def main(argv=None) -> int:
             return 0
 
         return 2
-    except (ReportingError, ValueError, TypeError, json.JSONDecodeError) as exc:
+    except (ReportingError, PermissionError, ValueError, TypeError, json.JSONDecodeError) as exc:
         print("simorgh-report: %s" % exc, file=sys.stderr)
         return 2
 
