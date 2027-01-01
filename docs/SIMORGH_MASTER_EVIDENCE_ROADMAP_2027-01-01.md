@@ -35,7 +35,7 @@
 
 خروجی ترمینال مالک در 2027-01-01 نشان می‌دهد:
 
-- ریشهٔ checkout: `/home/mahdi/simorgh`
+- ریشهٔ checkout: `<LOCAL_REPOSITORY_ROOT>`
 - شاخهٔ فعال: `main`
 - HEAD مشاهده‌شده: `479679f489c198678f28f457a01ef4570cc60427`
 - شاخه با `origin/main` هم‌نام گزارش شده، اما working tree تمیز نیست.
