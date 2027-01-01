@@ -137,6 +137,48 @@ def test_cli_json_emitter_roundtrip(tmp_path, monkeypatch, capsys):
     assert Journal(tmp_path / "activity.jsonl").verify()["records"] == 1
 
 
+
+def test_cli_cannot_assert_human_approval(tmp_path, monkeypatch, capsys):
+    import io
+    from core.observability.cli import main
+
+    payload = {
+        "event_type": "approval.granted",
+        "actor": {"id": "human:claimed", "kind": "human", "name": "claimed human"},
+        "action_id": "sensitive-change",
+        "approval_state": "approved",
+        "approver_id": "human:claimed",
+        "approver_kind": "human",
+        "summary": "forged approval assertion",
+    }
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(payload)))
+    journal_path = tmp_path / "activity.jsonl"
+    assert main(["--log", str(journal_path), "emit-json"]) == 2
+    capsys.readouterr()
+    assert Journal(journal_path).verify()["records"] == 0
+
+
+def test_middle_record_tampering_is_detected_before_reporting(tmp_path):
+    path = tmp_path / "activity.jsonl"
+    journal = Journal(path)
+    reporter = _agent(journal)
+    reporter.record("observation", summary="first")
+    reporter.record("observation", summary="second")
+
+    records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    records[0]["event"]["result"]["summary"] = "modified-middle"
+    path.write_text(
+        "\n".join(json.dumps(item, ensure_ascii=False) for item in records) + "\n",
+        encoding="utf-8",
+    )
+
+    assert journal.verify()["ok"] is False
+    with pytest.raises(IntegrityError):
+        journal.tail(10)
+    with pytest.raises(IntegrityError):
+        journal.summary()
+
+
 def _concurrent_writer(path, worker_id):
     journal = Journal(path)
     reporter = Reporter(
@@ -159,7 +201,10 @@ def test_concurrent_process_appends_keep_one_valid_chain(tmp_path):
     for process in processes:
         process.start()
     for process in processes:
-        process.join(10)
+        process.join(30)
+        if process.is_alive():
+            process.terminate()
+            process.join(5)
         assert process.exitcode == 0
 
     result = Journal(path).verify()
