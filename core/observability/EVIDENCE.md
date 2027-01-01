@@ -37,7 +37,7 @@ Measured in the isolated Linux review container using the review-copy journal:
 - Events: 2,000
 - Journal bytes: 1,788,673
 - Elapsed times observed across runs: 0.7792–1.1464 seconds
-- Peak process RSS observed: approximately 96,012–96,016 KiB
+- Peak process RSS observed: approximately 96,008–96,016 KiB
 - GPU/model dependency: none
 - Benchmark journal: temporary; removed at process exit
 - A separate run completed with ulimit -v 524288; this is a virtual-address-space limit, not a physical-RAM measurement.
